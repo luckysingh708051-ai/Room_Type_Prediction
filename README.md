@@ -2,6 +2,10 @@
 
 Interactive web UI for [`Model_Pipeline.pkl`](Model_Pipeline.pkl) — a scikit-learn `RandomForestClassifier` pipeline that predicts whether an NYC Airbnb listing is an **Entire home/apt**, **Private room**, or **Shared room**.
 
+**Live Demo:** https://nyc-room-type-predictor-b3l1.onrender.com
+
+> *Hosted on Render Free tier — the first request after inactivity may take ~30–60 seconds to wake up.*
+
 ## Features
 
 - **Dark NYC Skyline Predictor UI**
@@ -50,6 +54,7 @@ python app.py
 ├── Model_Pipeline.pkl   # Trained scikit-learn pipeline (RandomForestClassifier)
 ├── app.py               # FastAPI server + API routes + sklearn compat shim
 ├── nyc_geo.py           # 217-neighbourhood borough mapping, coordinates & presets
+├── render.yaml          # Render Blueprint deployment config
 ├── requirements.txt     # Python dependencies
 └── static/
     ├── index.html       # UI markup & inline SVG skylines
