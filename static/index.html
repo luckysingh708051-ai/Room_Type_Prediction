@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NYC Airbnb · Room Type Predictor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Ambient NYC Night Backdrop -->
+  <div class="city-backdrop" aria-hidden="true">
+    <div class="ambient-glow"></div>
+    <svg class="skyline-svg" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="skyline-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#141c2f" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#090d16" stop-opacity="1" />
+        </linearGradient>
+        <filter id="win-glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Back layer skyline -->
+      <g fill="#0e1424" opacity="0.7">
+        <rect x="40" y="130" width="44" height="110" />
+        <rect x="115" y="96" width="52" height="144" />
+        <rect x="200" y="118" width="38" height="122" />
+        <rect x="295" y="84" width="58" height="156" />
+        <rect x="410" y="128" width="46" height="112" />
+        <rect x="1030" y="110" width="50" height="130" />
+        <rect x="1110" y="72" width="56" height="168" />
+        <rect x="1195" y="102" width="46" height="138" />
+        <rect x="1280" y="124" width="48" height="116" />
+        <rect x="1360" y="88" width="60" height="152" />
+      </g>
+      <!-- Front layer skyline -->
+      <g fill="url(#skyline-fade)">
+        <rect x="0" y="176" width="48" height="64" />
+        <rect x="54" y="152" width="40" height="88" />
+        <rect x="100" y="118" width="36" height="122" />
+        <rect x="142" y="142" width="48" height="98" />
+        <rect x="196" y="102" width="34" height="138" />
+        <rect x="236" y="130" width="44" height="110" />
+        <rect x="286" y="150" width="38" height="90" />
+        <rect x="330" y="120" width="52" height="120" />
+        <rect x="388" y="160" width="44" height="80" />
+        <rect x="440" y="142" width="50" height="98" />
+        <rect x="500" y="170" width="62" height="70" />
+        <rect x="920" y="168" width="58" height="72" />
+        <rect x="986" y="142" width="46" height="98" />
+        <rect x="1040" y="124" width="40" height="116" />
+        <rect x="1088" y="156" width="42" height="84" />
+        <rect x="1138" y="96" width="44" height="144" />
+        <rect x="1190" y="136" width="48" height="104" />
+        <rect x="1246" y="112" width="38" height="128" />
+        <rect x="1292" y="144" width="52" height="96" />
+        <rect x="1352" y="126" width="42" height="114" />
+        <rect x="1400" y="160" width="40" height="80" />
+      </g>
+      <!-- Warm amber & teal glowing windows -->
+      <g id="skyline-windows" filter="url(#win-glow)"></g>
+      <!-- Subtle horizon line -->
+      <line x1="0" y1="226" x2="1440" y2="226" stroke="rgba(245, 166, 74, 0.14)" stroke-width="1" />
+    </svg>
+  </div>
+
+  <div class="page">
+    <nav class="top-nav" aria-label="Primary views">
+      <div class="nav-pills" role="tablist">
+        <button class="nav-pill is-active" type="button" role="tab" aria-selected="true" data-tab="predict">Predictor</button>
+        <button class="nav-pill" type="button" role="tab" aria-selected="false" data-tab="batch">Batch CSV</button>
+        <button class="nav-pill" type="button" role="tab" aria-selected="false" data-tab="insights">Insights</button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <p class="hero-eyebrow" id="hero-eyebrow">NYC AIRBNB &middot; ROOM TYPE PREDICTOR</p>
+      <h1 class="hero-title">What kind of stay<br />is this listing?</h1>
+      <p class="hero-subtitle">
+        Enter a listing's details and the model will predict whether it's an entire home, a private room, or a shared room &mdash; the way the city lights up differently behind each kind of door.
+      </p>
+    </header>
+
+    <!-- VIEW 1: PREDICTOR -->
+    <main class="view is-active" id="view-predict" role="tabpanel">
+      <div class="workspace-grid">
+        <!-- Left Card: Listing Details -->
+        <section class="glass-card details-card">
+          <div class="card-header">
+            <h2 class="card-title">Listing details</h2>
+            <button type="button" class="ghost-pill-btn" id="try-example-btn" title="Cycle through real NYC example listings">
+              Try an example
+            </button>
+          </div>
+
+          <form id="predict-form" novalidate>
+            <fieldset class="form-group">
+              <legend class="group-legend">LOCATION</legend>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="latitude">Latitude</label>
+                  <input type="number" id="latitude" name="latitude" class="input mono" step="any" min="-90" max="90" value="40.7081" required />
+                </div>
+                <div class="field">
+                  <label for="longitude">Longitude</label>
+                  <input type="number" id="longitude" name="longitude" class="input mono" step="any" min="-180" max="180" value="-73.9571" required />
+                </div>
+              </div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="borough">Borough</label>
+                  <select id="borough" name="neighbourhood_group" class="input select-input" required></select>
+                </div>
+                <div class="field">
+                  <label for="neighbourhood">Neighbourhood</label>
+                  <input
+                    type="text"
+                    id="neighbourhood"
+                    name="neighbourhood"
+                    class="input"
+                    list="neighbourhood-list"
+                    placeholder="Search neighbourhood…"
+                    autocomplete="off"
+                    required
+                  />
+                  <datalist id="neighbourhood-list"></datalist>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend class="group-legend">PRICING &amp; STAY</legend>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="price">Price per night (USD)</label>
+                  <input type="number" id="price" name="price" class="input mono" step="any" min="0" max="100000" value="150" required />
+                </div>
+                <div class="field">
+                  <label for="minimum_nights">Minimum nights</label>
+                  <input type="number" id="minimum_nights" name="minimum_nights" class="input mono" step="1" min="1" max="3650" value="1" required />
+                </div>
+              </div>
+              <div class="field slider-field">
+                <label for="availability_365">Days available per year</label>
+                <input type="range" id="availability_365" name="availability_365" class="amber-slider" min="0" max="365" step="1" value="365" />
+                <div class="slider-readout">
+                  <span class="mono accent-text" id="avail-days-val">365</span>
+                  <span class="muted"> / 365 days</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend class="group-legend">REVIEWS &amp; HOST</legend>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="number_of_reviews">Total reviews</label>
+                  <input type="number" id="number_of_reviews" name="number_of_reviews" class="input mono" step="1" min="0" max="100000" value="2" required />
+                </div>
+                <div class="field">
+                  <label for="reviews_per_month">Reviews per month</label>
+                  <input type="number" id="reviews_per_month" name="reviews_per_month" class="input mono" step="any" min="0" max="1000" value="1" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="calculated_host_listings_count">Listings by this host</label>
+                <input type="number" id="calculated_host_listings_count" name="calculated_host_listings_count" class="input mono" step="1" min="1" max="10000" value="1" required />
+              </div>
+            </fieldset>
+
+            <button type="submit" class="cta-btn" id="predict-btn">Predict room type</button>
+            <p class="form-footnote" id="example-status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- Right Card: Prediction -->
+        <section class="glass-card prediction-card" aria-live="polite">
+          <div class="card-header">
+            <h2 class="card-title">Prediction</h2>
+            <div class="api-status" id="api-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-text mono">Connecting…</span>
+            </div>
+          </div>
+
+          <!-- Empty State (before prediction) -->
+          <div class="empty-state" id="empty-state">
+            <svg class="mini-skyline" viewBox="0 0 180 110" width="136" height="84" aria-hidden="true">
+              <rect x="24" y="64" width="32" height="46" rx="3" fill="rgba(148,163,184,0.10)" />
+              <rect x="64" y="42" width="34" height="68" rx="3" fill="rgba(148,163,184,0.14)" />
+              <rect x="106" y="18" width="42" height="92" rx="3" fill="rgba(148,163,184,0.11)" />
+            </svg>
+            <p class="empty-text">Fill in the listing details and predict to see the city light up.</p>
+          </div>
+
+          <!-- Active Prediction State -->
+          <div class="result-state" id="result-state" hidden>
+            <div class="result-headline-wrap">
+              <div class="result-kicker-row">
+                <span class="result-kicker">MOST LIKELY</span>
+                <span class="result-meta mono" id="result-meta">—</span>
+              </div>
+              <div class="result-label" id="result-label">—</div>
+            </div>
+
+            <!-- 3 Lit Buildings Visualization -->
+            <div class="buildings-stage">
+              <svg id="buildings-svg" viewBox="0 0 360 176" role="img" aria-label="Probability visualization as lit city buildings">
+                <defs>
+                  <filter id="bldg-glow" x="-45%" y="-45%" width="190%" height="190%">
+                    <feGaussianBlur stdDeviation="8" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <linearGradient id="win-lit" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffd38c" />
+                    <stop offset="100%" stop-color="#f5a64a" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Ambient ground glow -->
+                <line x1="22" y1="150" x2="338" y2="150" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+
+                <!-- Entire home/apt (tallest building) -->
+                <g class="bldg-group" data-cls="Entire home/apt" transform="translate(52, 22)">
+                  <rect class="bldg-glow-rect" x="-4" y="-4" width="76" height="132" rx="6" />
+                  <rect class="bldg-body" x="0" y="0" width="68" height="128" rx="4" />
+                  <g class="bldg-windows"></g>
+                  <text class="bldg-pct mono" x="34" y="-9"></text>
+                </g>
+
+                <!-- Private room (medium building) -->
+                <g class="bldg-group" data-cls="Private room" transform="translate(146, 56)">
+                  <rect class="bldg-glow-rect" x="-4" y="-4" width="76" height="98" rx="6" />
+                  <rect class="bldg-body" x="0" y="0" width="68" height="94" rx="4" />
+                  <g class="bldg-windows"></g>
+                  <text class="bldg-pct mono" x="34" y="-9"></text>
+                </g>
+
+                <!-- Shared room (shorter building) -->
+                <g class="bldg-group" data-cls="Shared room" transform="translate(240, 88)">
+                  <rect class="bldg-glow-rect" x="-4" y="-4" width="76" height="66" rx="6" />
+                  <rect class="bldg-body" x="0" y="0" width="68" height="62" rx="4" />
+                  <g class="bldg-windows"></g>
+                  <text class="bldg-pct mono" x="34" y="-9"></text>
+                </g>
+              </svg>
+
+              <!-- Properly spaced HTML labels so they never overlap -->
+              <div class="buildings-labels">
+                <span class="bldg-caption" data-cls="Entire home/apt">Entire home</span>
+                <span class="bldg-caption" data-cls="Private room">Private room</span>
+                <span class="bldg-caption" data-cls="Shared room">Shared room</span>
+              </div>
+            </div>
+
+            <!-- Probability Bars -->
+            <div class="prob-list" id="prob-list"></div>
+            <p class="result-note" id="result-note"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: BATCH CSV -->
+    <section class="view" id="view-batch" role="tabpanel" hidden>
+      <div class="glass-card batch-card">
+        <div class="card-header wrap">
+          <div>
+            <h2 class="card-title">Batch CSV prediction</h2>
+            <p class="card-sub">Upload up to 2,000 NYC listings. Blank cells are imputed with training medians and modes.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="ghost-pill-btn" id="download-template-btn">Sample CSV</button>
+            <button type="button" class="cta-btn cta-sm" id="export-results-btn" disabled>Export results</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="csv-dropzone" tabindex="0" role="button" aria-label="Upload CSV file">
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden />
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <p class="drop-title">Drop a CSV file here, or click to browse</p>
+          <p class="drop-hint mono">neighbourhood_group, neighbourhood, latitude, longitude, price, minimum_nights, number_of_reviews, reviews_per_month, calculated_host_listings_count, availability_365</p>
+        </div>
+        <p class="error-note" id="batch-error" hidden></p>
+
+        <div id="batch-results-wrap" hidden>
+          <div class="kpi-strip" id="batch-kpis"></div>
+          <div class="filter-bar">
+            <span class="card-sub" id="batch-desc">—</span>
+            <div class="filter-pills" id="batch-filters"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="dark-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Borough</th>
+                  <th>Neighbourhood</th>
+                  <th class="num">Price</th>
+                  <th>Predicted stay</th>
+                  <th class="num">Confidence</th>
+                  <th>Distribution</th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MODEL INSIGHTS -->
+    <section class="view" id="view-insights" role="tabpanel" hidden>
+      <div class="compat-note" id="compat-note" hidden></div>
+      <div class="kpi-strip" id="insights-kpis"></div>
+
+      <div class="insights-grid">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Feature importance</h2>
+            <span class="card-sub mono">Gini</span>
+          </div>
+          <div class="imp-list" id="imp-list"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Pipeline architecture</h2>
+          </div>
+          <div class="pipe-steps">
+            <div class="pipe-node">
+              <span class="pipe-idx mono">01</span>
+              <div>
+                <div class="pipe-name">10 raw input features</div>
+                <div class="pipe-desc">8 numerical + 2 categorical listing fields</div>
+              </div>
+            </div>
+            <div class="pipe-node">
+              <span class="pipe-idx mono">02</span>
+              <div>
+                <div class="pipe-name">ColumnTransformer</div>
+                <div class="pipe-desc">Median impute + StandardScaler (8) &middot; Mode impute + OneHotEncoder (222)</div>
+              </div>
+            </div>
+            <div class="pipe-node is-accent">
+              <span class="pipe-idx mono">03</span>
+              <div>
+                <div class="pipe-name" id="pipe-clf-name">RandomForestClassifier</div>
+                <div class="pipe-desc" id="pipe-clf-desc">200 trees &middot; min_samples_split=10 &middot; class_weight=balanced</div>
+              </div>
+            </div>
+            <div class="pipe-node">
+              <span class="pipe-idx mono">04</span>
+              <div>
+                <div class="pipe-name">Room type probabilities</div>
+                <div class="pipe-desc">Entire home/apt &middot; Private room &middot; Shared room</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">Stored training statistics</h2>
+          <span class="card-sub">From SimpleImputer &amp; StandardScaler</span>
+        </div>
+        <div class="table-wrap">
+          <table class="dark-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Type</th>
+                <th class="num">Default / Median</th>
+                <th class="num">Mean</th>
+                <th class="num">Std Dev</th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
